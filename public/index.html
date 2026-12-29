@@ -1713,6 +1713,11 @@ function uiList(g){
   return out}
 function uiSet(g,list){S.data.ui=S.data.ui||{};S.data.ui[g]=list}
 function uiName(id){var m=uiList("menu").filter(function(x){return x.id===id})[0];return m?m.n:null}
+/* logo daftar angkatan = ikon menu; ikut berubah bila admin mengganti ikon di menu atau navbar (bila keduanya diubah, ikon menu dipakai) */
+function angIco(k){
+  var pick=function(g){return uiList(g).filter(function(x){return x.id===k})[0].i};
+  var def=UI_DEF.menu.filter(function(x){return x.id===k})[0].i,m=pick("menu");
+  return esc(m!==def?m:pick("nav"))}
 function renderNav(){
   var l=uiList("nav").filter(function(x){return !x.h});if(l.length<2)l=UI_DEF.nav;
   $("nav").classList.toggle("many",l.length>7);$("nav").innerHTML=l.map(function(x){return "<a href='"+(x.id==="home"?"#/":"#/"+x.id)+"' data-t='"+x.id+"'><b>"+esc(x.i)+"</b>"+esc(x.n)+"</a>"}).join("")}
@@ -1786,14 +1791,14 @@ function pMateri(P){var k=P[0],list=angList(k);
     return P[3]!==undefined?viewer(t.pl[+P[3]]||{n:"?"},P.slice(4)):"<div class='sec'>"+esc(t.n)+"</div>"+listPage([k,"a",P[2]],"🗂️",false)}
   var ok=k==="soal"?"soal":"drive",old=S.data[ok]||(S.data[ok]=[]);
   if(P[2]!==undefined)return viewer(old[+P[2]]||{n:"?"},P.slice(3));
-  return "<div class='sec'>PILIH ANGKATAN</div>"+topList(angKey(k),"🎓",function(t){return t.pl.length+" file"},"mis. nama angkatan",k+"/a")+umumSec(k)}
+  return "<div class='sec'>PILIH ANGKATAN</div>"+topList(angKey(k),angIco(k),function(t){return t.pl.length+" file"},"mis. nama angkatan",k+"/a")+umumSec(k)}
 /* bagian UMUM: bila kosong disembunyikan dari peserta, admin tetap melihat (agar bisa menambah isi) */
 function umumSec(k){
   var n=(arrAt([k,"drive"])||[]).length;
   if(!n&&!S.admin)return "";
   return "<div class='sec'>UMUM</div>"+(n?"":"<div class='hint'>Masih kosong, jadi tidak tampil di peserta.</div>")+listPage([k,"drive"],"🗂️",false)}
 function pRekaman(P){
-  if(P[1]===undefined)return "<div class='sec'>PILIH ANGKATAN</div>"+topList("rekaman","🎬",function(t){return t.pl.length+" rekaman"},"mis. nama angkatan");
+  if(P[1]===undefined)return "<div class='sec'>PILIH ANGKATAN</div>"+topList("rekaman",angIco("rekaman"),function(t){return t.pl.length+" rekaman"},"mis. nama angkatan");
   var t=S.data.rekaman[+P[1]];if(!t)return "<div class='empty'>Tidak ditemukan.</div>";
   return P[3]!==undefined?viewer(t.pl[+P[3]]||{n:"?"},P.slice(4)):"<div class='sec'>"+esc(t.n)+"</div>"+listPage(["rekaman",P[1],"pl"],"▶️",false)}
 
@@ -2296,7 +2301,7 @@ function sqBase(scope){
         (b[c.id]||[]).forEach(function(x,ii){out.push({t:x.n,path:[b.n,c.n],href:"#/materi/"+bi+"/"+c.id+"/"+ii,ico:(x.h||x.hid)?"📄":folderRef(x.u)?"📁":ytList(x.u)?"🎬":"📄"})})})})
   }else{
     (d.rekaman||[]).forEach(function(t,ti){
-      out.push({t:t.n,path:["Tahun"],href:"#/rekaman/"+ti,ico:"🎓"});
+      out.push({t:t.n,path:["Tahun"],href:"#/rekaman/"+ti,ico:angIco("rekaman")});
       cr.forEach(function(c){
         out.push({t:c.n,path:[t.n],href:"#/rekaman/"+ti+"/"+c.id,ico:c.i});
         (t[c.id]||[]).forEach(function(x,ii){out.push({t:x.n,path:[t.n,c.n],href:"#/rekaman/"+ti+"/"+c.id+"/"+ii,ico:"▶️"})})})})
