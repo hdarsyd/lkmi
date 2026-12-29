@@ -1,0 +1,21 @@
+{
+  "name": "lkmi-solo",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  // D1 (database kuis, dll.) & Workers AI. Tanpa ID = dibuat otomatis saat deploy pertama.
+  "d1_databases": [{ "binding": "DB" }],
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [
+    {
+      "binding": "LINKS"
+    }
+  ]
+}
