@@ -503,14 +503,11 @@ html.lm-open .lp{filter:blur(16px) brightness(.8)}
 /* v58: light mode elegan - pendaran sampanye hangat, tanpa semburat hijau muda */
 :root[data-theme="light"] .lp .lp-hero h1{background-image:linear-gradient(180deg,#08331f 20%,#17603d);filter:drop-shadow(0 1px 0 #c2a45a) drop-shadow(0 2px 0 rgba(166,134,58,.55)) drop-shadow(0 12px 18px rgba(40,44,24,.16)) drop-shadow(0 0 18px rgba(255,253,244,.95))!important}
 :root[data-theme="light"] .lp .lp-brand b,:root[data-theme="light"] .lp .lp-nav.solid .lp-brand b{background-image:linear-gradient(180deg,#08331f 30%,#17603d);filter:none}
-:root[data-theme="light"] .lp::before{background:radial-gradient(30% 30% at 75% 40%,rgba(214,181,102,.12),transparent);animation:none}
-:root[data-theme="light"] body:has(.lp)::before{background:none}
 :root[data-theme="light"] .lp .lp-slides::after{background:radial-gradient(46% 52% at 75% 47%,rgba(236,213,150,.34),transparent 72%),linear-gradient(100deg,rgba(252,251,246,.97),rgba(251,250,244,.86) 50%,rgba(248,246,238,.56))}
 :root[data-theme="light"] .lp .lp-core{filter:drop-shadow(0 0 28px rgba(201,165,78,.38)) drop-shadow(0 14px 22px rgba(50,44,20,.16))}
 :root[data-theme="light"] .lp .lp-ring img{filter:drop-shadow(0 6px 12px rgba(50,44,20,.18))}
 :root[data-theme="light"] .lp .lp-btn.gold{box-shadow:0 8px 20px -6px rgba(150,116,30,.35)}
 @media (max-width:859px){:root[data-theme="light"] .lp .lp-slides::after{background:linear-gradient(180deg,rgba(252,251,246,.94),rgba(249,247,239,.84))}}
-:root[data-theme="light"]:has(.lp),:root[data-theme="light"] body:has(.lp){background:#faf9f4}
 :root[data-theme="light"] .lp .lp-ekg{background-image:linear-gradient(90deg,transparent,rgba(150,118,40,.8) 80%,transparent),linear-gradient(rgba(23,96,61,.14),rgba(23,96,61,.14))}
 
 /* v60: light mode bersih - tanpa halo dan timbul, foto lebih hidup */
@@ -539,3 +536,23 @@ html.lm-open .lp{filter:blur(16px) brightness(.8)}
 
 /* v64: light mode - semburat emas halus di belakang logo tengah */
 :root[data-theme="light"] .lp .lp-core{filter:drop-shadow(0 0 22px rgba(255,214,90,.55)) drop-shadow(0 0 55px rgba(255,205,70,.35)) drop-shadow(0 12px 22px rgba(20,40,28,.12))}
+
+/* v65: cahaya judul dan tombol diperhalus (mode gelap); latar bersinar dan titik tersambung mode terang dikembalikan */
+.lp .lp-hero h1{filter:drop-shadow(0 1px 0 #b99c12) drop-shadow(0 2px 0 #9a820f) drop-shadow(0 8px 14px rgba(0,0,0,.35)) drop-shadow(0 0 18px rgba(255,232,31,.16)) drop-shadow(0 0 46px rgba(255,232,31,.12))!important}
+.lp .lp-btn.gold{box-shadow:0 8px 28px rgba(233,196,0,.2)}
+/* v65: semburat hijau di bawah pembuka (mode gelap) ikut diperhalus */
+:root:not([data-theme="light"]) .lp::before{opacity:.55}
+:root:not([data-theme="light"]) body:has(#gate:not([hidden]))::before{opacity:.45}
+:root:not([data-theme="light"]):has(#gate:not([hidden])){background-image:linear-gradient(180deg,#14301a 0,#17432a 40%,#0f4a26 75%,#1f6b38 100%)!important}
+
+/* v66: mode gelap = versi emas dari mode terang (tanpa semburat, dengan garis bawah) */
+:root:not([data-theme="light"]) .lp .lp-hero h1,:root:not([data-theme="light"]) .lp .lp-nav .lp-brand b{background-image:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%),linear-gradient(180deg,#fff0a8 8%,#f2cf4a 50%,#c99a1c 54%,#e6bd3a 100%);background-size:250% 100%,100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;animation:lpKilau 5s ease-in-out infinite}
+:root:not([data-theme="light"]) .lp .lp-hero h1{filter:drop-shadow(0 1px 0 #a87f18) drop-shadow(0 2px 0 #84620f) drop-shadow(0 2px 0 #5f450a) drop-shadow(0 12px 14px rgba(0,0,0,.4))!important}
+:root:not([data-theme="light"]) .lp .lp-nav .lp-brand b{filter:drop-shadow(0 1px 0 #84620f) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+:root:not([data-theme="light"]) .lp .lp-hero .lp-copy h1+*::before{content:"";display:block;width:min(100%,430px);height:3px;margin-bottom:14px;border-radius:3px;background:linear-gradient(90deg,#c9a23c,#f1da8c,transparent);transform-origin:left;animation:lpLine 2.8s ease-in-out infinite alternate}
+:root:not([data-theme="light"]) .lp .lp-btn.gold{box-shadow:0 10px 22px -10px rgba(0,0,0,.6)}
+:root:not([data-theme="light"]) .lp .lp-hero .lp-cta a.lp-btn.gold{color:#0c3319}
+:root:not([data-theme="light"]) .lp .lp-hero .lp-cta a.lp-ig{border-color:rgba(230,199,102,.6)}
+:root:not([data-theme="light"]) .lp .lp-slides::after{background:linear-gradient(90deg,rgba(5,24,13,.95) 0%,rgba(5,26,14,.88) 38%,rgba(7,36,20,.66) 64%,rgba(8,40,22,.5) 100%)}
+:root:not([data-theme="light"]) .lp .lp-core{filter:drop-shadow(0 16px 28px rgba(0,0,0,.4))}
+@media (max-width:859px){:root:not([data-theme="light"]) .lp .lp-slides::after{background:linear-gradient(180deg,rgba(5,24,13,.92),rgba(6,30,16,.82) 55%,rgba(8,40,22,.6))}}
