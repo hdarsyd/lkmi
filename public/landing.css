@@ -205,7 +205,7 @@ html.lm-open,html.lm-open body{overflow:hidden}
 /* v15: font web (Poppins, Cinzel, Judul), hero rata kiri, login kaca */
 .lp,.lm{font-family:Poppins,system-ui,sans-serif}
 .lp .lp-brand b{font:400 22px/1 Judul,Arial,sans-serif;letter-spacing:0;background:linear-gradient(180deg,#fff 20%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-theme="light"] .lp .lp-nav.solid .lp-brand b{background-image:linear-gradient(180deg,#0b4d22 30%,#d4a100)}
+:root[data-theme="light"] .lp .lp-nav.solid .lp-brand b{background-image:linear-gradient(180deg,#14532d 30%,#5f9e1f)}
 .lp .lp-hero{justify-items:start;text-align:left}
 .lp .lp-hero .lp-copy{text-align:left}
 .lp .lp-hero h1{margin:0;padding:0}
@@ -332,7 +332,7 @@ html.lm-open .lp{filter:blur(16px) brightness(.8)}
 :root[data-theme="light"] .lp .lp-hero .lp-cta a.lp-ig{background:rgba(255,255,255,.7);border-color:rgba(12,70,32,.35)}
 
 /* v21: gradasi judul mode terang */
-:root[data-theme="light"] .lp .lp-hero h1,:root[data-theme="light"] .lp .lp-brand b,:root[data-theme="light"] .lp .lp-nav.solid .lp-brand b{background-image:linear-gradient(180deg,#0b4d22 30%,#d4a100)}
+:root[data-theme="light"] .lp .lp-hero h1,:root[data-theme="light"] .lp .lp-brand b,:root[data-theme="light"] .lp .lp-nav.solid .lp-brand b{background-image:linear-gradient(180deg,#14532d 30%,#5f9e1f)}
 
 /* v21: efek */
 .lp .lp-btn{position:relative;overflow:hidden}
