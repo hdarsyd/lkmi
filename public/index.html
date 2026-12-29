@@ -1786,7 +1786,12 @@ function pMateri(P){var k=P[0],list=angList(k);
     return P[3]!==undefined?viewer(t.pl[+P[3]]||{n:"?"},P.slice(4)):"<div class='sec'>"+esc(t.n)+"</div>"+listPage([k,"a",P[2]],"🗂️",false)}
   var ok=k==="soal"?"soal":"drive",old=S.data[ok]||(S.data[ok]=[]);
   if(P[2]!==undefined)return viewer(old[+P[2]]||{n:"?"},P.slice(3));
-  return "<div class='sec'>PILIH ANGKATAN</div>"+topList(angKey(k),"🎓",function(t){return t.pl.length+" file"},"mis. nama angkatan",k+"/a")+"<div class='sec'>UMUM</div>"+listPage([k,"drive"],"🗂️",false)}
+  return "<div class='sec'>PILIH ANGKATAN</div>"+topList(angKey(k),"🎓",function(t){return t.pl.length+" file"},"mis. nama angkatan",k+"/a")+umumSec(k)}
+/* bagian UMUM: bila kosong disembunyikan dari peserta, admin tetap melihat (agar bisa menambah isi) */
+function umumSec(k){
+  var n=(arrAt([k,"drive"])||[]).length;
+  if(!n&&!S.admin)return "";
+  return "<div class='sec'>UMUM</div>"+(n?"":"<div class='hint'>Masih kosong, jadi tidak tampil di peserta.</div>")+listPage([k,"drive"],"🗂️",false)}
 function pRekaman(P){
   if(P[1]===undefined)return "<div class='sec'>PILIH ANGKATAN</div>"+topList("rekaman","🎬",function(t){return t.pl.length+" rekaman"},"mis. nama angkatan");
   var t=S.data.rekaman[+P[1]];if(!t)return "<div class='empty'>Tidak ditemukan.</div>";
