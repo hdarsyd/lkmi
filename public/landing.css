@@ -494,3 +494,21 @@ html.lm-open .lp{filter:blur(16px) brightness(.8)}
   .lp .lp-slides>div{transition:opacity .5s 1.2s}
   .lp .lp-slides>div.on{z-index:1;transition:opacity 1.2s ease}
 }
+
+/* Judul LKMI timbul */
+.lp .lp-hero h1{filter:drop-shadow(0 1px 0 #b99c12) drop-shadow(0 2px 0 #9a820f) drop-shadow(0 3px 0 #7c690c) drop-shadow(0 10px 12px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,232,31,.4)) drop-shadow(0 0 22px rgba(255,232,31,.28))!important}
+:root[data-theme="light"] .lp .lp-hero h1{filter:drop-shadow(0 1px 0 #2f5a14) drop-shadow(0 2px 0 #26490f) drop-shadow(0 3px 0 #1d380c) drop-shadow(0 10px 12px rgba(20,83,45,.35)) drop-shadow(0 0 8px rgba(163,230,53,.4)) drop-shadow(0 0 22px rgba(132,204,22,.28))!important}
+.lp .lp-brand b{filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+
+/* v58: light mode elegan - pendaran sampanye hangat, tanpa semburat hijau muda */
+:root[data-theme="light"] .lp .lp-hero h1{background-image:linear-gradient(180deg,#08331f 20%,#17603d);filter:drop-shadow(0 1px 0 #c2a45a) drop-shadow(0 2px 0 rgba(166,134,58,.55)) drop-shadow(0 12px 18px rgba(40,44,24,.16)) drop-shadow(0 0 18px rgba(255,253,244,.95))!important}
+:root[data-theme="light"] .lp .lp-brand b,:root[data-theme="light"] .lp .lp-nav.solid .lp-brand b{background-image:linear-gradient(180deg,#08331f 30%,#17603d);filter:none}
+:root[data-theme="light"] .lp::before{background:radial-gradient(30% 30% at 75% 40%,rgba(214,181,102,.12),transparent);animation:none}
+:root[data-theme="light"] body:has(.lp)::before{background:none}
+:root[data-theme="light"] .lp .lp-slides::after{background:radial-gradient(46% 52% at 75% 47%,rgba(236,213,150,.34),transparent 72%),linear-gradient(100deg,rgba(252,251,246,.97),rgba(251,250,244,.86) 50%,rgba(248,246,238,.56))}
+:root[data-theme="light"] .lp .lp-core{filter:drop-shadow(0 0 28px rgba(201,165,78,.38)) drop-shadow(0 14px 22px rgba(50,44,20,.16))}
+:root[data-theme="light"] .lp .lp-ring img{filter:drop-shadow(0 6px 12px rgba(50,44,20,.18))}
+:root[data-theme="light"] .lp .lp-btn.gold{box-shadow:0 8px 20px -6px rgba(150,116,30,.35)}
+@media (max-width:859px){:root[data-theme="light"] .lp .lp-slides::after{background:linear-gradient(180deg,rgba(252,251,246,.94),rgba(249,247,239,.84))}}
+:root[data-theme="light"]:has(.lp),:root[data-theme="light"] body:has(.lp){background:#faf9f4}
+:root[data-theme="light"] .lp .lp-ekg{background-image:linear-gradient(90deg,transparent,rgba(150,118,40,.8) 80%,transparent),linear-gradient(rgba(23,96,61,.14),rgba(23,96,61,.14))}
