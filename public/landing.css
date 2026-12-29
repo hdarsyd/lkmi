@@ -486,3 +486,15 @@ html.lm-open .lp{filter:blur(16px) brightness(.8)}
   .lp .lp-slides>div,.lp .lp-slides::after{-webkit-mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.72) 68%,rgba(0,0,0,.3) 85%,transparent);mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.72) 68%,rgba(0,0,0,.3) 85%,transparent)}
   .lp::before{inset:0}
 }
+
+/* v57: layar sentuh - pembuka tanpa mask, foto lama tetap di bawah sampai foto baru penuh */
+@media (pointer:coarse){
+  .lp .lp-slides{z-index:0}
+  .lp .lp-slides>div,.lp .lp-slides::after{-webkit-mask-image:none;mask-image:none}
+  .lp .lp-slides::after{z-index:2}
+  .lp .lp-slides>div{transition:opacity 0s 1.2s}
+  .lp .lp-slides>div.on{z-index:1;transition:opacity 1.2s ease}
+  .lp .lp-hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,transparent 50%,rgba(18,110,50,.3) 68%,rgba(40,145,70,.72) 85%,#40b565)}
+  :root[data-theme="light"] .lp .lp-hero::after{background:linear-gradient(180deg,transparent 50%,rgba(225,242,230,.3) 68%,rgba(226,242,232,.72) 85%,#e2f2e8)}
+  .lp .lp-ekg{-webkit-mask:var(--w) center/440px 44px repeat-x;mask:var(--w) center/440px 44px repeat-x}
+}
