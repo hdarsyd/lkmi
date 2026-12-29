@@ -33,7 +33,7 @@ if(gl){var pr=gl.createProgram();
   [[10242,33071],[10243,33071],[10241,9729],[10240,9729]].forEach(function(v){gl.texParameteri(3553,v[0],v[1])});
   ["S","K","T","L","b"].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)})}
  else{var nc=c.cloneNode();c.replaceWith(nc);c=o=nc;x=c.getContext("2d");gl=null}}
-function ratio(){return Math.min(devicePixelRatio||1,1.5)}
+function ratio(){return Math.min(devicePixelRatio||1,touch?1:1.5)}
 function fit(){var r=ratio();c.width=o.width=W*r;c.height=o.height=H*r;x.setTransform(r,0,0,r,0,0);if(gl)gl.viewport(0,0,c.width,c.height)}
 function drop(a,b,s){D.push({x:a,y:b,s:s,t:Date.now()});if(D.length>16)D.shift()}
 function water(now,L){if(!gl)return;D=D.filter(function(d){return now-d.t<1300});B.fill(0);
@@ -58,16 +58,16 @@ function draw(){var L=R.getAttribute("data-theme")==="light",col=L?"72,160,112":
   x.fillStyle="rgba("+col+","+((L?.4:.35)+h*.35)*p.f+")";x.beginPath();x.arc(p.x,p.y,p.r+h*1.2,0,7);x.fill()});
  E=E.filter(function(e){var k=(now-e.t)/800;if(k>=1)return false;x.strokeStyle="rgba("+col+","+(.3*(1-k))+")";x.beginPath();x.arc(e.x,e.y,6+k*40,0,7);x.stroke();return true});water(now,L)}
 function loop(){odd^=1;if(!document.hidden&&!(touch&&(odd||window.lpGulir)))draw();requestAnimationFrame(loop)}
-addEventListener("resize",function(){if(innerWidth!==W)size();else{H=innerHeight;fit()}});
+addEventListener("resize",function(){if(innerWidth!==W)size();else{H=innerHeight;fit();if(still||touch)draw()}});
 var last={x:-999,y:-999};
 addEventListener("pointermove",function(e){M={x:e.clientX,y:e.clientY};if(Math.hypot(M.x-last.x,M.y-last.y)>22){drop(M.x,M.y,.48);last=M}});
 function away(e){if(e.pointerType!=="mouse")M={x:-999,y:-999}}
 addEventListener("pointerup",away);addEventListener("pointercancel",away);
-addEventListener("pointerdown",function(e){if(still||touch)return;var now=Date.now();
+addEventListener("pointerdown",function(e){if(still)return;var now=Date.now();
  for(var i=0;i<3;i++)P.push(dot(e.clientX,e.clientY,now));
  var t=P.filter(function(p){return p.born});if(t.length>9)P.splice(P.indexOf(t[0]),t.length-9);
  drop(e.clientX,e.clientY,.85);E.push({x:e.clientX,y:e.clientY,t:now})});
-size();if(!still&&!touch)loop();
+size();if(!still)loop();
 if(touch)new MutationObserver(function(){draw()}).observe(R,{attributes:true,attributeFilter:["data-theme"]});
 
 /* logo 3D: seret untuk memutar, lepas kembali */
