@@ -462,7 +462,7 @@ h1{font-family:Judul,Arial,sans-serif!important;font-weight:400!important;letter
 </style>
 </head>
 <body>
-<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.setAttribute("data-theme","light");var fz=+localStorage.getItem("ast.fz");if(fz>=.8&&fz<=1.5)document.documentElement.style.setProperty("--fz",fz)}catch(e){}</script>
+<script>(function(){var d=document.documentElement,m=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;function pilih(){var s=null;try{s=localStorage.getItem("theme")}catch(e){}return s||(m&&m.matches?"light":"dark")}function pakai(){var t=pilih();d.setAttribute("data-theme",t==="light"?"light":"dark");["thm","gthm"].forEach(function(id){var b=document.getElementById(id);if(b)b.textContent=t==="light"?"☀️":"🌙"})}pakai();if(m&&m.addEventListener)m.addEventListener("change",pakai)})();try{var fz=+localStorage.getItem("ast.fz");if(fz>=.8&&fz<=1.5)document.documentElement.style.setProperty("--fz",fz)}catch(e){}</script>
 <script>try{if(/[?&]pane=1/.test(location.search))document.documentElement.classList.add("pane")}catch(e){}</script>
 <canvas id="net" aria-hidden="true"></canvas>
 
