@@ -3,6 +3,7 @@
   var gate=document.getElementById("gate");if(!gate)return;
   var doc=document.documentElement,nav=document.getElementById("lpNav"),bar=document.getElementById("lpBar"),
       modal=document.getElementById("lpModal"),zoom=document.getElementById("lpZoom"),fPw=document.getElementById("fPw"),
+      ringan=window.matchMedia("(pointer:coarse)").matches,
       still=window.matchMedia("(prefers-reduced-motion: reduce)").matches,lastFocus=null,timers={};
   function all(q){return [].slice.call(gate.querySelectorAll(q))}
 
@@ -41,7 +42,7 @@
   var miss=0;
   function ganti(){
     if(gate.hidden||document.hidden||busy||window.lpGulir||slides[0].parentNode.getBoundingClientRect().bottom<=0)return;
-    var n=(cur+1)%slides.length,p=new Image(),id=LATAR[bg++%LATAR.length],u=drive(id,1920);busy=true;
+    var n=(cur+1)%slides.length,p=new Image(),id=LATAR[bg++%LATAR.length],u=drive(id,ringan?1200:1920);busy=true;
     function lewati(){busy=false;if(++miss<LATAR.length)ganti()}
     p.onload=function(){busy=false;miss=0;
       slides[n].style.backgroundImage="url('"+u+"')";slides[n].style.backgroundPosition=POSISI[u]||"center 40%";slides[cur].classList.remove("on");slides[n].classList.add("on");cur=n};
@@ -61,7 +62,7 @@
     var im=new Image(),besar=/\b(big|wide)\b/.test(box.className);
     im.alt="Dokumentasi kegiatan LKMI Surakarta";
     im.onload=function(){siap(im,function(){im.className="lp-new";box.appendChild(im);setTimeout(function(){while(box.firstElementChild!==im&&box.contains(im))box.removeChild(box.firstElementChild);im.className=""},1100)})};
-    im.src=besar?drive(BESAR[nb++%BESAR.length],1600):drive(KECIL[ns++%KECIL.length],800)}
+    im.src=besar?drive(BESAR[nb++%BESAR.length],ringan?1200:1600):drive(KECIL[ns++%KECIL.length],800)}
   setInterval(function(){
     if(gate.hidden||document.hidden||window.lpGulir||!tampak(grid))return;
     [].forEach.call(grid.children,function(box,i){setTimeout(function(){baru(box)},i*120)})},2500);
@@ -105,7 +106,7 @@
     box.classList.add("lp-sk");var done=function(){box.classList.remove("lp-sk")};
     im.addEventListener("load",done);im.addEventListener("error",done)});
   var first=slides[0],fp=new Image();first.parentNode.classList.add("lp-sk");
-  fp.onload=fp.onerror=function(){first.parentNode.classList.remove("lp-sk")};fp.src="/api/foto/1XhIUAk59DLMYjceUk3uatC_MGT_4QiHV?w=1920";
+  fp.onload=fp.onerror=function(){first.parentNode.classList.remove("lp-sk")};fp.src="/api/foto/1XhIUAk59DLMYjceUk3uatC_MGT_4QiHV?w="+(ringan?1200:1920);
 
   // logo 3D mengikuti kursor / sentuhan
   var orbit=gate.querySelector(".lp-orbit"),tri=orbit.querySelector(".lp-3d");
