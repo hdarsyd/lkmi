@@ -6,6 +6,9 @@
       still=window.matchMedia("(prefers-reduced-motion: reduce)").matches,lastFocus=null,timers={};
   function all(q){return [].slice.call(gate.querySelectorAll(q))}
 
+  // selama layar digulir, pekerjaan hiasan dijeda
+  var tg;window.addEventListener("scroll",function(){if(!window.lpGulir){window.lpGulir=true;doc.classList.add("lp-gulir")}clearTimeout(tg);tg=setTimeout(function(){window.lpGulir=false;doc.classList.remove("lp-gulir")},200)},{passive:true});
+
   // muncul bertahap saat digulir
   if("IntersectionObserver" in window){
     doc.classList.add("lp-js");
@@ -37,7 +40,7 @@
   var slides=all("#lpSlides>div"),cur=0,bg=0,busy=false;
   var miss=0;
   function ganti(){
-    if(gate.hidden||document.hidden||busy)return;
+    if(gate.hidden||document.hidden||busy||window.lpGulir||slides[0].parentNode.getBoundingClientRect().bottom<=0)return;
     var n=(cur+1)%slides.length,p=new Image(),id=LATAR[bg++%LATAR.length],u=drive(id,1920);busy=true;
     function lewati(){busy=false;if(++miss<LATAR.length)ganti()}
     p.onload=function(){busy=false;miss=0;
@@ -60,14 +63,14 @@
     im.onload=function(){siap(im,function(){im.className="lp-new";box.appendChild(im);setTimeout(function(){while(box.firstElementChild!==im&&box.contains(im))box.removeChild(box.firstElementChild);im.className=""},1100)})};
     im.src=besar?drive(BESAR[nb++%BESAR.length],1600):drive(KECIL[ns++%KECIL.length],800)}
   setInterval(function(){
-    if(gate.hidden||document.hidden||!tampak(grid))return;
+    if(gate.hidden||document.hidden||window.lpGulir||!tampak(grid))return;
     [].forEach.call(grid.children,function(box,i){setTimeout(function(){baru(box)},i*120)})},2500);
 
   // foto "Siapa kami": dua bingkai berganti bergiliran
   var frames=all(".lp-collage .c1,.lp-collage .c2"),
       turn=0,pick=13;
   setInterval(function(){
-    if(gate.hidden||document.hidden||!tampak(frames[0].parentNode))return;
+    if(gate.hidden||document.hidden||window.lpGulir||!tampak(frames[0].parentNode))return;
     frames.forEach(function(box){var im=new Image();
     im.alt="Dokumentasi kegiatan LKMI Surakarta";
     im.onload=function(){siap(im,function(){im.className="lp-new";box.appendChild(im);setTimeout(function(){while(box.children.length>1)box.removeChild(box.firstElementChild);im.className=""},1900)})};
@@ -75,7 +78,7 @@
       im.src=drive(KECIL[pick++%KECIL.length],800)})},4000);
 
   // efek: pembuka bergeser saat digulir, kartu miring mengikuti kursor, riak saat tombol ditekan
-  if(!still){
+  if(!still&&!window.matchMedia("(pointer:coarse)").matches){
     var copy=gate.querySelector(".lp-copy"),orb=gate.querySelector(".lp-orbit");
     window.addEventListener("scroll",function(){
       if(gate.hidden)return;var y=Math.min(window.scrollY,innerHeight);
