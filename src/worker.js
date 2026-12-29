@@ -1136,7 +1136,7 @@ const FOTO = new Set("11MfgV2_VfIAMo65W9wPlRjuqzYepZi15 13P1EamsQv7A9RQjjxOs7wA6
 async function fotoDrive(url) {
   const id = url.pathname.slice("/api/foto/".length);
   if (!FOTO.has(id)) return new Response("Tidak ada", { status: 404 });
-  const w = ["800", "1600", "1920"].includes(url.searchParams.get("w")) ? url.searchParams.get("w") : "1600";
+  const w = ["800", "1200", "1600", "1920"].includes(url.searchParams.get("w")) ? url.searchParams.get("w") : "1600";
   for (const u of [`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`, `https://lh3.googleusercontent.com/d/${id}=w${w}`]) {
     const r = await fetch(u, { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 604800, "300-599": 0 } } });
     const type = r.headers.get("content-type") || "";
