@@ -536,3 +536,6 @@ html.lm-open .lp{filter:blur(16px) brightness(.8)}
 
 /* v63: light mode - garis judul bagian berwarna emas, sama dengan garis pembuka */
 :root[data-theme="light"] .lp .lp-sec h2::after{background:linear-gradient(90deg,#c9a23c,#f1da8c,transparent)}
+
+/* v64: light mode - semburat emas halus di belakang logo tengah */
+:root[data-theme="light"] .lp .lp-core{filter:drop-shadow(0 0 22px rgba(255,214,90,.55)) drop-shadow(0 0 55px rgba(255,205,70,.35)) drop-shadow(0 12px 22px rgba(20,40,28,.12))}
