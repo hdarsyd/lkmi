@@ -493,5 +493,4 @@ html.lm-open .lp{filter:blur(16px) brightness(.8)}
   .lp .lp-slides::after{z-index:2}
   .lp .lp-slides>div{transition:opacity .5s 1.2s}
   .lp .lp-slides>div.on{z-index:1;transition:opacity 1.2s ease}
-  .lp .lp-ekg{-webkit-mask:var(--w) center/440px 44px repeat-x;mask:var(--w) center/440px 44px repeat-x}
 }
