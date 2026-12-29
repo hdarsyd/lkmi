@@ -54,7 +54,7 @@
     col.addEventListener("pointerleave",function(){[].forEach.call(col.children,function(f){f.style.transform=""})});
   }
   // galeri: foto baru memudar di atas foto lama
-  var grid=gate.querySelector(".lp-grid"),nb=0,ns=0;
+  var grid=gate.querySelector(".lp-grid"),nb=0,ns=0,giliran=0;
   // foto hanya diganti bila bagiannya sedang terlihat di layar
   function siap(im,f){if(im.decode)im.decode().then(f,f);else f()}
   function tampak(el){var r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}
@@ -65,18 +65,19 @@
     im.src=besar?drive(BESAR[nb++%BESAR.length],ringan?1200:1600):drive(KECIL[ns++%KECIL.length],800)}
   setInterval(function(){
     if(gate.hidden||document.hidden||window.lpGulir||!tampak(grid))return;
-    [].forEach.call(grid.children,function(box,i){setTimeout(function(){baru(box)},i*120)})},2500);
+    if(ringan){baru(grid.children[giliran++%grid.children.length]);return}
+    [].forEach.call(grid.children,function(box,i){setTimeout(function(){baru(box)},i*120)})},ringan?1300:2500);
 
   // foto "Siapa kami": dua bingkai berganti bergiliran
   var frames=all(".lp-collage .c1,.lp-collage .c2"),
       turn=0,pick=13;
   setInterval(function(){
     if(gate.hidden||document.hidden||window.lpGulir||!tampak(frames[0].parentNode))return;
-    frames.forEach(function(box){var im=new Image();
+    (ringan?[frames[turn++%frames.length]]:frames).forEach(function(box){var im=new Image();
     im.alt="Dokumentasi kegiatan LKMI Surakarta";
     im.onload=function(){siap(im,function(){im.className="lp-new";box.appendChild(im);setTimeout(function(){while(box.children.length>1)box.removeChild(box.firstElementChild);im.className=""},1900)})};
     while(GALERI.indexOf(KECIL[pick%KECIL.length])>=0)pick++; // foto ini khusus galeri
-      im.src=drive(KECIL[pick++%KECIL.length],800)})},4000);
+      im.src=drive(KECIL[pick++%KECIL.length],800)})},ringan?2500:4000);
 
   // efek: pembuka bergeser saat digulir, kartu miring mengikuti kursor, riak saat tombol ditekan
   if(!still&&!window.matchMedia("(pointer:coarse)").matches){
