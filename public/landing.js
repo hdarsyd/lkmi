@@ -51,23 +51,26 @@
   }
   // galeri: foto baru memudar di atas foto lama
   var grid=gate.querySelector(".lp-grid"),nb=0,ns=0;
+  // foto hanya diganti bila bagiannya sedang terlihat di layar
+  function siap(im,f){if(im.decode)im.decode().then(f,f);else f()}
+  function tampak(el){var r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight}
   function baru(box){
     var im=new Image(),besar=/\b(big|wide)\b/.test(box.className);
     im.alt="Dokumentasi kegiatan LKMI Surakarta";
-    im.onload=function(){im.className="lp-new";box.appendChild(im);setTimeout(function(){while(box.firstElementChild!==im&&box.contains(im))box.removeChild(box.firstElementChild);im.className=""},1100)};
+    im.onload=function(){siap(im,function(){im.className="lp-new";box.appendChild(im);setTimeout(function(){while(box.firstElementChild!==im&&box.contains(im))box.removeChild(box.firstElementChild);im.className=""},1100)})};
     im.src=besar?drive(BESAR[nb++%BESAR.length],1600):drive(KECIL[ns++%KECIL.length],800)}
   setInterval(function(){
-    if(gate.hidden||document.hidden)return;
+    if(gate.hidden||document.hidden||!tampak(grid))return;
     [].forEach.call(grid.children,function(box,i){setTimeout(function(){baru(box)},i*120)})},2500);
 
   // foto "Siapa kami": dua bingkai berganti bergiliran
   var frames=all(".lp-collage .c1,.lp-collage .c2"),
       turn=0,pick=13;
   setInterval(function(){
-    if(gate.hidden||document.hidden)return;
+    if(gate.hidden||document.hidden||!tampak(frames[0].parentNode))return;
     frames.forEach(function(box){var im=new Image();
     im.alt="Dokumentasi kegiatan LKMI Surakarta";
-    im.onload=function(){im.className="lp-new";box.appendChild(im);setTimeout(function(){while(box.children.length>1)box.removeChild(box.firstElementChild);im.className=""},1900)};
+    im.onload=function(){siap(im,function(){im.className="lp-new";box.appendChild(im);setTimeout(function(){while(box.children.length>1)box.removeChild(box.firstElementChild);im.className=""},1900)})};
     while(GALERI.indexOf(KECIL[pick%KECIL.length])>=0)pick++; // foto ini khusus galeri
       im.src=drive(KECIL[pick++%KECIL.length],800)})},4000);
 
@@ -89,6 +92,10 @@
   // sorotan mengikuti kursor di kartu bidang
   all(".lp-bidang article").forEach(function(c){c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();c.style.setProperty("--x",e.clientX-r.left+"px");c.style.setProperty("--y",e.clientY-r.top+"px")})});
 
+  // layar sentuh: ketuk kartu bidang untuk memunculkan sorotan (pengganti kursor)
+  if(window.matchMedia("(pointer:coarse)").matches)all(".lp-bidang article").forEach(function(c){var t;
+    c.addEventListener("click",function(){clearTimeout(t);c.classList.add("lp-hit");t=setTimeout(function(){c.classList.remove("lp-hit")},1800)})});
+
   // skeleton selama foto belum termuat
   all(".lp-shot,.lp-collage figure,.lp-orbit button").forEach(function(box){
     var im=box.querySelector("img");if(im.complete&&im.naturalWidth)return;
@@ -103,6 +110,14 @@
     orbit.addEventListener("pointermove",function(e){var r=orbit.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;tri.style.transform="rotateY("+x*42+"deg) rotateX("+-y*42+"deg)"});
     orbit.addEventListener("pointerleave",function(){tri.style.transform=""});
   }
+  // layar sentuh: logo berayun sendiri, bisa digeser ke samping dengan jari
+  if(!still&&window.matchMedia("(pointer:coarse)").matches){var ta;tri.classList.add("sway");
+    function lepas(){clearTimeout(ta);ta=setTimeout(function(){tri.style.transform="";tri.classList.add("sway")},900)}
+    orbit.addEventListener("pointerdown",function(){clearTimeout(ta);tri.classList.remove("sway")});
+    ["pointerup","pointercancel","pointerleave"].forEach(function(n){orbit.addEventListener(n,lepas)});
+    // foto: membesar saat disentuh (pengganti sorotan kursor)
+    all(".lp-shot").forEach(function(b){var t;b.addEventListener("pointerdown",function(){clearTimeout(t);b.classList.add("lp-tekan");t=setTimeout(function(){b.classList.remove("lp-tekan")},900)})});
+  }
   // klik logo bidang: gulir ke kartunya lalu sorot
   orbit.addEventListener("click",function(e){var bt=e.target.closest("button");if(!bt)return;
     var c=all(".lp-bidang article")[+bt.dataset.b];c.scrollIntoView({behavior:still?"auto":"smooth",block:"center"});
@@ -110,7 +125,8 @@
 
   // halaman pertama selalu pas selayar, juga saat ukuran tampilan diperbesar/diperkecil
   var hero=gate.querySelector(".lp-hero");
-  function fit(){var z=parseFloat(getComputedStyle(doc).zoom)||1;hero.style.minHeight=Math.ceil(innerHeight/z)+"px"}
+  var lebar=0,sentuh=window.matchMedia("(pointer:coarse)").matches;
+  function fit(){if(sentuh&&innerWidth===lebar)return;lebar=innerWidth;var z=parseFloat(getComputedStyle(doc).zoom)||1;hero.style.minHeight=Math.ceil(innerHeight/z)+"px"}
   window.addEventListener("resize",fit);fit();
 
   // overlay (login & zoom foto)
