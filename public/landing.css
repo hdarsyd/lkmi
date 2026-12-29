@@ -468,3 +468,15 @@ html.lm-open .lp{filter:blur(16px) brightness(.8)}
 }
 @keyframes lpSway{from{transform:rotateY(-22deg) rotateX(7deg)}to{transform:rotateY(22deg) rotateX(-7deg)}}
 @keyframes lpGeser{from{transform:translate(-7px,-5px)}to{transform:translate(7px,6px)}}
+
+/* v54: layar sentuh - saat digulir, animasi yang menggambar ulang dijeda */
+@media (pointer:coarse){
+  html.lp-gulir .lp .lp-ekg,html.lp-gulir .lp .lp-sec h2::after,html.lp-gulir .lp .lp-btn.gold::after,html.lp-gulir .lp .lp-collage figure,html.lp-gulir .lp .lp-collage .c3 img{animation-play-state:paused}
+  .lp .lp-ring img{filter:none}
+  .lp .lp-collage figure{will-change:transform}
+}
+
+/* v55: layar sentuh - foto latar berganti dengan memudar saja (tanpa zoom) */
+@media (pointer:coarse){
+  .lp .lp-slides>div,.lp .lp-slides>div.on{transform:none;transition:opacity 1.2s ease}
+}
