@@ -737,18 +737,23 @@ document.addEventListener("click",function(e){
   var t=a.querySelector(".t");if(t&&!t.querySelector(".rd")){var b=t.querySelector(".nw");if(b)b.remove();t.insertAdjacentHTML("beforeend","<small class='rd'>✓ sudah dibuka</small>")}});
 function ytList(u){var m=(u||"").match(/[?&]list=([\w-]+)/);return /youtube\.com|youtu\.be/.test(u||"")&&m?m[1]:""}
 function fileIco(n){var e=(String(n).split(".").pop()||"").toLowerCase();return{pdf:"📕",doc:"📘",docx:"📘",ppt:"📙",pptx:"📙",xls:"📗",xlsx:"📗",csv:"📗",png:"🖼️",jpg:"🖼️",jpeg:"🖼️",gif:"🖼️",mp4:"🎞️",mkv:"🎞️",mov:"🎞️",heic:"🖼️",heif:"🖼️",mp3:"🎵",zip:"🗜️",rar:"🗜️"}[e]||"📄"}
+// materi terkunci (x.nt): peserta hanya bisa membukanya di dalam web
+var NT=false;
+function sbx(on){return(on===undefined?NT:on)?" sandbox='allow-scripts allow-same-origin allow-forms allow-presentation'":""}
+function canLock(x){return!!x&&!x.h&&!x.hid&&!extUrl(x)&&/(drive|docs)\.google\.com|\/\/uns\.id\//i.test(x.u||"")}
 function viewer(x,ex){
+  NT=!!(x&&x.nt)&&!S.admin;
   mMark(x);anIt(x);ex=ex||[];var sub=ex[ex.length-1];sub=/^[\w-]+$/.test(sub||"")?sub:"";
   var h="<div class='sec' id='ft'>"+esc(x.n)+"</div>",e=x.u&&embed(x.u),pl=ytList(x.u),fr=folderRef(x.u),ou=x.u;
   if(x.h||x.hid){hOpen(x);return h+"<div class='pn g empty'>Materi dibuka di layar penuh.</div>"}
   else if(pl&&e){h=h.replace("class='sec' id='ft'","class='sec' id='ft' style='margin:8px 2px 10px'");h+="<div class='pw'><div class='vw' id='pv'><iframe id='pf' src=\""+esc(e.s)+"\" allowfullscreen allow='fullscreen; autoplay; encrypted-media; picture-in-picture'></iframe></div><div class='plw'><button class='pa l g' data-pa='-1' disabled aria-label='Sebelumnya'>‹</button><div id='pl'>"+skel(3)+"</div><button class='pa r g' data-pa='1' aria-label='Berikutnya'>›</button></div></div>";setTimeout(function(){plFill(pl,x.u)},0)}
   else if(fr){if(sub)ou="https://drive.google.com/drive/folders/"+sub;h+="<div id='fd' data-q='"+esc(sub?"id="+sub:fr)+"'>"+skel(3)+"</div>";setTimeout(fdFill,0)}
   else if(e&&e.img)h+="<div class='vw tall g'><img class='pi' alt='' src=\""+esc(e.s)+"\"></div>";
-  else if(e)h+="<div class='vw"+(e.tall?" tall":"")+"'><iframe src=\""+esc(e.s)+"\" allowfullscreen loading='lazy' allow='fullscreen; autoplay; encrypted-media; picture-in-picture'></iframe></div>";
+  else if(e)h+="<div class='vw"+(e.tall?" tall":"")+"'><iframe"+sbx()+" src=\""+esc(e.s)+"\" allowfullscreen loading='lazy' allow='fullscreen; autoplay; encrypted-media; picture-in-picture'></iframe></div>";
   else h+="<div class='pn g empty'>Tautan ini tidak bisa dibuka langsung di dalam web.</div>";
   var gi=!x.h&&!x.hid&&!pl&&!fr&&x.u&&(/drive\.google\.com\/file\/d\//.test(x.u)||/docs\.google\.com\/presentation\/d\//.test(x.u))?gid(x.u):"";
   if(gi){setTimeout(function(){rdShow(gi,x.n,gKind(x.u))},0);h+="<a class='card g' id='rdBtn' hidden href='#' data-force='1' data-pv='"+esc(gi)+"' data-pn='"+esc(x.n)+"'"+(/presentation\/d\//.test(x.u)?" data-pk='slides'":"")+"><span class='i'>📖</span><span class='t'>Buka dengan pembaca<small>PDF besar lebih lancar · PPT + catatan pembicara</small></span><span class='a'>›</span></a>"}
-  if(ou&&!pl)h+="<a class='card g' href=\""+esc(ou)+"\" target='_blank' rel='noopener noreferrer'><span class='i'>↗</span><span class='t'>"+(fr?"Buka di Google Drive":pl?"Buka playlist di YouTube":"Buka di tab baru")+"</span></a>";
+  if(ou&&!pl&&!NT)h+="<a class='card g' href=\""+esc(ou)+"\" target='_blank' rel='noopener noreferrer'><span class='i'>↗</span><span class='t'>"+(fr?"Buka di Google Drive":pl?"Buka playlist di YouTube":"Buka di tab baru")+"</span></a>";
   return h}
 // tombol pembaca hanya untuk PDF/PPT (video dll. tidak perlu)
 async function rdShow(id,n,k){
@@ -988,13 +993,13 @@ async function upHtml(files){
 async function fdFill(){
   var el=$("fd");if(!el)return;
   try{var r=await api("folder?"+el.dataset.q);el=$("fd");if(!el)return;
-    if(!r.ok||!r.j||!r.j.v){if(!el.dataset.ok)el.innerHTML="<div class='pn g empty'>Isi folder belum bisa dimuat. Pastikan folder dibagikan “siapa saja yang memiliki link”. Tombol di bawah tetap bisa membukanya di Drive."+(S.admin&&r.j&&r.j.dbg?"<br><small>Info admin: "+esc(r.j.dbg)+"</small>":"")+"</div>";return}
+    if(!r.ok||!r.j||!r.j.v){if(!el.dataset.ok)el.innerHTML="<div class='pn g empty'>Isi folder belum bisa dimuat. Pastikan folder dibagikan “siapa saja yang memiliki link”. "+(NT?"Hubungi admin.":"Tombol di bawah tetap bisa membukanya di Drive.")+""+(S.admin&&r.j&&r.j.dbg?"<br><small>Info admin: "+esc(r.j.dbg)+"</small>":"")+"</div>";return}
     var hs=location.hash.replace(/\/+$/,""),y=window.scrollY,ft=$("ft"),isSub=/^id=/.test(el.dataset.q)&&ft&&r.j.t&&hs.split("/").length>(/^#\/(materi|soal)\/drive/.test(hs)?4:5);
     if(isSub)ft.textContent=r.j.t;
     el.dataset.ok=1;
     el.innerHTML=r.j.v.length?"<div class='hint'>"+r.j.v.length+" item · isi folder selalu mengikuti Google Drive</div>"+r.j.v.map(function(f){
       return f.f?"<a class='card g' href='"+esc(hs+"/"+f.id)+"'><span class='i'>📁</span><span class='t'>"+esc(f.n)+"</span><span class='a'>›</span></a>":
-      "<a class='card g'"+pvAttr(f.n,f.u,f.id)+" href=\""+esc(f.u)+"\" target='_blank' rel='noopener noreferrer'><span class='i'>"+fileIco(f.n)+"</span><span class='t'>"+esc(f.n)+"</span><span class='a'>"+(pvKind(f.n,gKind(f.u||""))?"👁":"↗")+"</span></a>"}).join(""):"<div class='pn g empty'>Folder ini kosong.</div>";
+      "<a class='card g'"+fAttr(f.n,f.u,f.id,NT)+"><span class='i'>"+fileIco(f.n)+"</span><span class='t'>"+esc(f.n)+"</span><span class='a'>"+(NT||pvKind(f.n,gKind(f.u||""))?"👁":"↗")+"</span></a>"}).join(""):"<div class='pn g empty'>Folder ini kosong.</div>";
     window.scrollTo(0,y)
   }catch(e){}}
 async function plFill(id,u){
@@ -1023,12 +1028,15 @@ function extOf(n){var m=String(n||"").match(/\.([A-Za-z0-9]{2,5})$/);return m?m[
 function gKind(u){return/docs\.google\.com\/presentation\/d\//.test(u)?"slides":/docs\.google\.com\/document\/d\//.test(u)?"document":/docs\.google\.com\/spreadsheets\/d\//.test(u)?"spreadsheets":""}
 function pvKind(n,k){if(k==="slides")return"ppt";var e=extOf(n);if(k)return"g";if(/^(heic|heif)$/.test(e))return"heic";if(/^(mov|mp4|m4v|webm|mkv|avi|3gp|docx?|xlsx?|csv|txt|rtf|odt|ods)$/.test(e))return"g";return e==="pdf"?"pdf":/^(pptx|ppsx|pptm|ppt|pps)$/.test(e)?"ppt":/^(png|jpe?g|gif|webp|bmp|svg)$/.test(e)?"img":""}
 function pvAttr(n,u,id){var k=gKind(u||""),i=id||gid(u);if(!i||!pvKind(n,k))return"";return" data-pv='"+esc(i)+"' data-pn='"+esc(n)+"'"+(k?" data-pk='"+k+"'":"")}
+function fAttr(n,u,id,lock){
+  if(!lock)return pvAttr(n,u,id)+" href=\""+esc(u)+"\" target='_blank' rel='noopener noreferrer'";
+  var k=gKind(u||"");return" href='#' data-force='1' data-nt='1' data-pv='"+esc(id)+"' data-pn='"+esc(n)+"'"+(k?" data-pk='"+k+"'":"")}
 function pvClose(){var m=$("pvm");if(m){if(m._kd)document.removeEventListener("keydown",m._kd);if(m._kf)document.removeEventListener("keydown",m._kf);if(m._rs)window.removeEventListener("resize",m._rs);if(m._pdf){try{m._pdf.destroy()}catch(e){}}if(m._deck)m._deck.free();if(m._ro)m._ro.disconnect();m.remove()}document.documentElement.style.overflow=""}
 function pvAlive(m){return $("pvm")===m}
 function pvIframe(m,id,k,note){
   var src=k?"https://docs.google.com/"+(k==="slides"?"presentation":k)+"/d/"+encodeURIComponent(id)+"/preview":"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview";
   m.querySelector(".tl").innerHTML="";
-  m.querySelector(".bd").innerHTML=(note?"<div class='pnote'>"+esc(note)+"</div>":"")+"<iframe src='"+src+"' allow='fullscreen' allowfullscreen></iframe>"}
+  m.querySelector(".bd").innerHTML=(note?"<div class='pnote'>"+esc(note)+"</div>":"")+"<iframe"+sbx()+" src='"+src+"' allow='fullscreen' allowfullscreen></iframe>"}
 function pvStatus(m,t){m.querySelector(".bd").innerHTML="<div class='pst'><div class='pt'>"+esc(t)+"</div><div class='pbar'><i></i></div></div>"}
 function pvStep(m,p,t){var a=m.querySelector(".pst .pt"),i=m.querySelector(".pst .pbar i");if(a)a.textContent=t;if(i)i.style.width=p+"%"}
 function pvProg(m,got,tot,lbl){var t=m.querySelector(".pst .pt"),i=m.querySelector(".pst .pbar i");if(!t||!i)return;
@@ -1602,7 +1610,7 @@ async function pptView(m,id,k){
     sc.addEventListener("wheel",function(e){if(!e.ctrlKey)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:.9))},{passive:false});
     sc.scrollTop=sws[cur].offsetTop-(sc.clientHeight-sws[cur].offsetHeight)/2}
   function leaveOwn(){if(io)io.disconnect();io=null;sc=null;sws=[]}
-  function showDrive(){leaveOwn();sg.innerHTML="<iframe src='"+src+"' allow='fullscreen' allowfullscreen></iframe>"}
+  function showDrive(){leaveOwn();sg.innerHTML="<iframe"+sbx()+" src='"+src+"' allow='fullscreen' allowfullscreen></iframe>"}
   function setCur(i){cur=Math.max(0,Math.min(sl.length-1,i));sel.value=cur;ct.textContent=(cur+1)+" / "+sl.length;var q=sl[cur];
     if(q.n){nb.className="nb";nb.textContent=q.n}else{nb.className="nb no";nb.textContent=withN?"Slide "+(cur+1)+" tidak punya catatan pembicara.":"Presentasi ini tidak memiliki catatan pembicara."}nb.scrollTop=0;if(qs&&q.n)qMark(nb,qs)}
   function go(i){setCur(i);if(mode==="own"&&sc){var w=sws[cur];sc.scrollTo({top:w.offsetTop-(sc.clientHeight-w.offsetHeight)/2,behavior:"smooth"})}}
@@ -1648,7 +1656,7 @@ async function pvOpen(id,name,k){
   pvClose();
   var out=gKind("docs.google.com/"+(k==="slides"?"presentation":k)+"/d/")?"https://docs.google.com/"+(k==="slides"?"presentation":k)+"/d/"+encodeURIComponent(id)+"/edit":"https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";
   var m=document.createElement("div");m.id="pvm";m.className="pv-m";
-  m.innerHTML="<div class='bar'><button class='g' data-pvx>✕</button><b></b><div class='tl'></div><a class='g' target='_blank' rel='noopener noreferrer' href='"+esc(out)+"'>Buka ↗</a></div><div class='bd'></div>";
+  m.innerHTML="<div class='bar'><button class='g' data-pvx>✕</button><b></b><div class='tl'></div>"+(NT?"":"<a class='g' target='_blank' rel='noopener noreferrer' href='"+esc(out)+"'>Buka ↗</a>")+"</div><div class='bd'></div>";
   m.querySelector("b").textContent=name||"";
   m.addEventListener("click",function(e){if(e.target.closest("[data-pvx]"))pvClose()});
   document.body.appendChild(m);document.documentElement.style.overflow="hidden";
@@ -1672,7 +1680,7 @@ $("main").addEventListener("click",function(e){
   var a=e.target.closest("[data-pv]");if(!a)return;
   var n=a.dataset.pn||"",k=a.dataset.pk||"";
   if(!(a.dataset.force||pvKind(n,k)))return;
-  e.preventDefault();pvOpen(a.dataset.pv,n,k)});
+  e.preventDefault();if(a.dataset.nt)NT=true;pvOpen(a.dataset.pv,n,k)});
 
 /* ---------- playlist: geser samping (roda mouse, seret, panah) ---------- */
 function plArrows(){var pl=$("pl");if(!pl)return;var w=pl.parentNode,l=w.querySelector(".pa.l"),r=w.querySelector(".pa.r");if(!l||!r)return;
@@ -1698,7 +1706,7 @@ function arrAt(P){var d=S.data,a=P[0];
   if(a==="soal")return d.soal;
   if(a==="materi")return P[1]==="drive"?d.drive:d.materi[+P[1]]&&d.materi[+P[1]][P[2]];
   if(a==="rekaman")return d.rekaman[+P[1]]&&d.rekaman[+P[1]][P[2]]}
-function ctl(i,k,x){var a=k?" data-k='"+k+"'":"";return"<div class='ctl'><button"+a+" data-a='up' data-i='"+i+"'>↑</button><button"+a+" data-a='dn' data-i='"+i+"'>↓</button><button"+a+" data-a='ren' data-i='"+i+"'>✎</button>"+(x&&(x.hid||x.h)?"<button data-a='rep' data-i='"+i+"' title='Ganti file HTML (posisi & judul tetap)' aria-label='Ganti file'>⇄</button>":"")+"<button class='x'"+a+" data-a='del' data-i='"+i+"'>✕</button></div>"}
+function ctl(i,k,x){var a=k?" data-k='"+k+"'":"";return"<div class='ctl'><button"+a+" data-a='up' data-i='"+i+"'>↑</button><button"+a+" data-a='dn' data-i='"+i+"'>↓</button><button"+a+" data-a='ren' data-i='"+i+"'>✎</button>"+(!k&&canLock(x)?"<button data-a='lock' data-i='"+i+"' title='"+(x.nt?"Terkunci: hanya bisa dibuka di web":"Bisa dibuka di tab baru")+"' aria-label='Atur buka di tab baru'>"+(x.nt?"🔒":"🔓")+"</button>":"")+(x&&(x.hid||x.h)?"<button data-a='rep' data-i='"+i+"' title='Ganti file HTML (posisi & judul tetap)' aria-label='Ganti file'>⇄</button>":"")+"<button class='x'"+a+" data-a='del' data-i='"+i+"'>✕</button></div>"}
 function listPage(P,ico,withHtml){
   var arr=arrAt(P),base=P.join("/"),h="";
   if(!arr)return "<div class='empty'>Tidak ditemukan.</div>";
@@ -2340,7 +2348,7 @@ function sqSources(scope){
   var d=S.data,out=[];
   function add(x,base,path){if(x&&x.hid&&scope==="materi"){out.push({k:"h",hid:x.hid,n:x.n,base:base,path:path,key:"h|"+x.hid,depth:0});return}
     if(!x||!x.u)return;var q=folderRef(x.u),pl=ytList(x.u);
-    if(q)out.push({k:"fd",q:q,base:base,path:path,key:"fd|"+q,depth:0});
+    if(q)out.push({k:"fd",nt:x.nt&&!S.admin,q:q,base:base,path:path,key:"fd|"+q,depth:0});
     else if(pl)out.push({k:"pl",id:pl,base:base,path:path,key:"pl|"+pl,depth:0})}
   if(scope==="materi"){
     (d.drive||[]).forEach(function(x,i){add(x,"#/materi/drive/"+i,["Drive",x.n])});
@@ -2375,13 +2383,13 @@ function sqCrawl(scope){
         if(s.k==="pl"){R.rec.push({t:f.t||"Video",path:s.path,href:s.base,ico:"🎬",vid:f.id,pl:s.id});return}
         if(f.f){
           R.rec.push({t:f.n,path:s.path,href:s.base+"/"+f.id,ico:"📁"});
-          if(s.depth<2&&R.total<150){R.total++;queue.push({k:"fd",q:"id="+f.id,base:s.base+"/"+f.id,path:s.path.concat(f.n),key:"fd|id="+f.id,depth:s.depth+1})}
-        }else R.rec.push({t:f.n,path:s.path,u:f.u,id:f.id,file:1})})
+          if(s.depth<2&&R.total<150){R.total++;queue.push({k:"fd",nt:s.nt,q:"id="+f.id,base:s.base+"/"+f.id,path:s.path.concat(f.n),key:"fd|id="+f.id,depth:s.depth+1})}
+        }else R.rec.push({t:f.n,path:s.path,u:f.u,id:f.id,file:1,nt:s.nt})})
     }).catch(function(){}).then(function(){active--;R.done++;sqRefresh();pump()})}
   pump()}
 function sqCard(x){
   var path=x.path&&x.path.length?"<small>"+esc(x.path.join(" › "))+"</small>":"";
-  if(x.file)return"<a class='card g'"+pvAttr(x.t,x.u,x.id)+" href=\""+esc(x.u)+"\" target='_blank' rel='noopener noreferrer'><span class='i'>"+fileIco(x.t)+"</span><span class='t'>"+esc(x.t)+path+"</span><span class='a'>"+(pvKind(x.t,/docs\.google\.com\/presentation\/d\//.test(x.u||"")?"slides":"")?"👁":"↗")+"</span></a>";
+  if(x.file)return"<a class='card g'"+fAttr(x.t,x.u,x.id,x.nt)+"><span class='i'>"+fileIco(x.t)+"</span><span class='t'>"+esc(x.t)+path+"</span><span class='a'>"+(pvKind(x.t,/docs\.google\.com\/presentation\/d\//.test(x.u||"")?"slides":"")||x.nt?"👁":"↗")+"</span></a>";
   return"<a class='card g'"+(x.ext?extAttr(x.ext,x.href):" href='"+esc(x.href)+"'")+(x.vid?" data-sqv='"+esc(x.vid)+"' data-sql='"+esc(x.pl)+"'":"")+"><span class='i'>"+x.ico+"</span><span class='t'>"+esc(x.t)+path+(x.snip?"<span class='sq-snip'>di dalam materi: "+esc(x.snip)+"</span>":"")+"</span><span class='a'>›</span></a>"}
 function sqRender(){
   var i=$("sq"),r=$("sqr");if(!i||!r)return;var sc=i.dataset.sc,toks=sqToks();
@@ -2437,6 +2445,7 @@ function route(){
   if(!S.data)return;
   if(diBeranda()){if($("gate").hidden){show("gate");window.scrollTo(0,0)}masuk(true);return} /* halaman depan tetap bisa dibuka saat sudah masuk */
   if($("shell").hidden)show("shell");
+  NT=false;
   var P=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean),tab=P[0]||"home",v;
   if((tab==="materi"||tab==="soal")&&P.length<2){location.replace("#/"+tab+"/drive");return}
   if((tab==="materi"||tab==="soal")&&P[1]==="a"&&P.length===2){location.replace("#/"+tab+"/drive");return}
@@ -2466,6 +2475,7 @@ $("main").addEventListener("click",async function(e){
     if(sh.h.length>5e6){toast("Teks masih lebih dari 5 MB setelah foto dipisah — pecah per topik ya");return}
     var rp=await api("html",{m:"POST",b:{h:sh.h}});if(!rp.ok){toast("Gagal mengunggah "+fl.name);return}
     it.hid=rp.j.id;delete it.h;it.t=Date.now();toast("File “"+it.n+"” diganti ✓")}
+  else if(a==="lock"){var it=arr&&arr[i];if(!it)return;if(it.nt)delete it.nt;else it.nt=1;toast(it.nt?"Dikunci: hanya bisa dibuka di web":"Bisa dibuka di tab baru")}
   else if(a==="ren"){var it=arr[i];if(!it)return;var grp=!!b.dataset.k,file=!!(it.h||it.hid);
     var f=[{l:"Nama",v:it.n}];
     if(!grp)f.push({l:file?"Link (kosongkan agar tetap pakai file HTML; kalau diisi, file HTML diganti link)":"Link",v:it.u||"",ph:"https://..."});
