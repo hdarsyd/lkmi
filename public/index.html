@@ -237,7 +237,7 @@ mark.qm.qc{background:#ff9100;outline:2px solid #fff}
 .pp .nb{flex:1;min-height:0;overflow:auto;padding:10px 14px 30px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:var(--nf,15px);-webkit-overflow-scrolling:touch}
 .pp .nb.no{color:var(--mut);font-style:italic}
 .vw img.pi{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.card[data-pv]{cursor:pointer}
+.card[data-pv]{cursor:pointer}.card[hidden]{display:none}
 select.in{appearance:none;-webkit-appearance:none;font-weight:600;padding-right:40px;margin-bottom:14px;border-radius:14px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23f5c04a' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
 select.in option{background:#0c3319;color:#fff}
 .dz{border:2px dashed rgba(255,232,31,.6);border-radius:16px;padding:22px 12px;text-align:center;color:var(--mut);font-size:13px;line-height:1.5;cursor:pointer;margin-top:12px;transition:background .2s}
@@ -747,9 +747,16 @@ function viewer(x,ex){
   else if(e)h+="<div class='vw"+(e.tall?" tall":"")+"'><iframe src=\""+esc(e.s)+"\" allowfullscreen loading='lazy' allow='fullscreen; autoplay; encrypted-media; picture-in-picture'></iframe></div>";
   else h+="<div class='pn g empty'>Tautan ini tidak bisa dibuka langsung di dalam web.</div>";
   var gi=!x.h&&!x.hid&&!pl&&!fr&&x.u&&(/drive\.google\.com\/file\/d\//.test(x.u)||/docs\.google\.com\/presentation\/d\//.test(x.u))?gid(x.u):"";
-  if(gi)h+="<a class='card g' href='#' data-force='1' data-pv='"+esc(gi)+"' data-pn='"+esc(x.n)+"'"+(/presentation\/d\//.test(x.u)?" data-pk='slides'":"")+"><span class='i'>📖</span><span class='t'>Buka dengan pembaca<small>PDF besar lebih lancar · PPT + catatan pembicara</small></span><span class='a'>›</span></a>";
+  if(gi){setTimeout(function(){rdShow(gi,x.n,gKind(x.u))},0);h+="<a class='card g' id='rdBtn' hidden href='#' data-force='1' data-pv='"+esc(gi)+"' data-pn='"+esc(x.n)+"'"+(/presentation\/d\//.test(x.u)?" data-pk='slides'":"")+"><span class='i'>📖</span><span class='t'>Buka dengan pembaca<small>PDF besar lebih lancar · PPT + catatan pembicara</small></span><span class='a'>›</span></a>"}
   if(ou&&!pl)h+="<a class='card g' href=\""+esc(ou)+"\" target='_blank' rel='noopener noreferrer'><span class='i'>↗</span><span class='t'>"+(fr?"Buka di Google Drive":pl?"Buka playlist di YouTube":"Buka di tab baru")+"</span></a>";
   return h}
+// tombol pembaca hanya untuk PDF/PPT (video dll. tidak perlu)
+async function rdShow(id,n,k){
+  var kind=pvKind(n,k);
+  if(!kind){try{var r=await api("file?id="+encodeURIComponent(id)+"&k=probe");if(r.ok&&r.j){if(r.j.k==="slides")kind="ppt";else{n=r.j.n;kind=pvKind(n)}}}catch(e){}}
+  var b=$("rdBtn");if(!b||b.dataset.pv!==id||(kind!=="pdf"&&kind!=="ppt"))return;
+  if(!pvKind(b.dataset.pn,k))b.dataset.pn=n;
+  b.hidden=false}
 // ---- status materi (disimpan di perangkat ini): sudah dibuka & tab terakhir di materi HTML ----
 function lsJ(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return{}}}
 function lsP(k,o){try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
