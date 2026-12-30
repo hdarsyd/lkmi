@@ -734,7 +734,7 @@ function extAttr(x,u){return" href='"+esc(u)+"' target='_blank' rel='noopener no
 document.addEventListener("click",function(e){
   var a=e.target.closest&&e.target.closest("a[data-ext]");if(!a)return;
   var x={u:a.dataset.ext,n:a.dataset.en};mMark(x);anIt(x);
-  var pw=a.dataset.pw;if(pw&&navigator.clipboard)navigator.clipboard.writeText(pw).then(function(){toast("Passcode disalin, tinggal tempel di Zoom ✓")},function(){});
+  var pw=a.dataset.pw;if(pw&&navigator.clipboard)navigator.clipboard.writeText(pw).then(function(){toast("Passcode udah kesalin, tinggal tempel ✓")},function(){});
   var t=a.querySelector(".t");if(t&&!t.querySelector(".rd")){var b=t.querySelector(".nw");if(b)b.remove();t.insertAdjacentHTML("beforeend","<small class='rd'>✓ sudah dibuka</small>")}});
 function ytList(u){var m=(u||"").match(/[?&]list=([\w-]+)/);return /youtube\.com|youtu\.be/.test(u||"")&&m?m[1]:""}
 function fileIco(n){var e=(String(n).split(".").pop()||"").toLowerCase();return{pdf:"📕",doc:"📘",docx:"📘",ppt:"📙",pptx:"📙",xls:"📗",xlsx:"📗",csv:"📗",png:"🖼️",jpg:"🖼️",jpeg:"🖼️",gif:"🖼️",mp4:"🎞️",mkv:"🎞️",mov:"🎞️",heic:"🖼️",heif:"🖼️",mp3:"🎵",zip:"🗜️",rar:"🗜️"}[e]||"📄"}
@@ -1715,7 +1715,7 @@ function listPage(P,ico,withHtml){
   arr.forEach(function(x,i){
     var ex=extUrl(x),a="<a class='card g'"+(ex?extAttr(x,ex):" href='#/"+base+"/"+i+"'")+">";
     var rd=mRead(x);
-    h+="<div class='row'>"+a+"<span class='i'>"+(x.h||x.hid?"📄":linkIco(x.u,ico))+"</span><span class='t'>"+esc(x.n)+(mNew(x)?" <span class='badge nw'>BARU</span>":"")+(ex&&x.pw?"<small style='user-select:all'>🔑 Passcode: "+esc(x.pw)+"</small>":"")+(rd?"<small class='rd'>✓ sudah dibuka</small>":"")+"</span><span class='a'>›</span></a>";
+    h+="<div class='row'>"+a+"<span class='i'>"+(x.h||x.hid?"📄":linkIco(x.u,ico))+"</span><span class='t'>"+esc(x.n)+(mNew(x)?" <span class='badge nw'>BARU</span>":"")+(ex&&x.pw?"<small style='user-select:all'>🔑 Passcode: "+esc(x.pw)+"</small><small>Klik aja, passcode langsung kesalin. Tinggal tempel di Zoom 👌</small>":"")+(rd?"<small class='rd'>✓ sudah dibuka</small>":"")+"</span><span class='a'>›</span></a>";
     if(x.h||x.hid)h+="<div class='ctl'><button data-dl='"+esc(base)+"|"+i+"' title='Unduh rangkuman (.html)' aria-label='Unduh rangkuman'>⬇</button></div>";
     if(S.admin&&P[1]==="drive"&&(P[0]==="materi"||P[0]==="soal"))h+="<div class='ctl'><button data-a='mv' data-i='"+i+"' title='Pindah ke angkatan' aria-label='Pindah ke angkatan'>↪</button></div>";
     if(S.admin)h+=ctl(i,"",x);
