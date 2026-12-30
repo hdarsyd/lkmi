@@ -718,6 +718,23 @@ function embed(u){
   if(/^https?:\/\/[^\s]+\.pdf(\?[^\s]*)?(#.*)?$/i.test(u))return{s:"https://docs.google.com/viewer?embedded=1&url="+encodeURIComponent(u),tall:1};
   return null}
 function folderRef(u){var m=(u||"").match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)/);if(m)return"id="+m[1];return/^https:\/\/uns\.id\/[\w-]+$/.test(u||"")?"u="+encodeURIComponent(u):""}
+// tautan yang tidak bisa disematkan (Gemini dll.) dibuka langsung di tab baru
+function extUrl(x){
+  if(!x||x.h||x.hid)return"";var u=String(x.u||"").trim();
+  if(/^[\w-]+(\.[\w-]+)+\//.test(u))u="https://"+u;
+  return/^https?:\/\//i.test(u)&&!embed(u)&&!folderRef(u)?u:""}
+function linkIco(u,def){
+  u=String(u||"");
+  if(/gemini\.google|g\.co\/gemini/i.test(u))return"✨";
+  if(!u||/(drive|docs)\.google\.com/i.test(u))return def;
+  if(extUrl({u:u}))return"🔗";
+  if(def!=="🗂️")return def;
+  return/youtube\.com|youtu\.be/.test(u)?"🎬":"📄"}
+function extAttr(x,u){return" href='"+esc(u)+"' target='_blank' rel='noopener noreferrer' data-ext='"+esc(x.u)+"' data-en='"+esc(x.n)+"'"}
+document.addEventListener("click",function(e){
+  var a=e.target.closest&&e.target.closest("a[data-ext]");if(!a)return;
+  var x={u:a.dataset.ext,n:a.dataset.en};mMark(x);anIt(x);
+  var t=a.querySelector(".t");if(t&&!t.querySelector(".rd")){var b=t.querySelector(".nw");if(b)b.remove();t.insertAdjacentHTML("beforeend","<small class='rd'>✓ sudah dibuka</small>")}});
 function ytList(u){var m=(u||"").match(/[?&]list=([\w-]+)/);return /youtube\.com|youtu\.be/.test(u||"")&&m?m[1]:""}
 function fileIco(n){var e=(String(n).split(".").pop()||"").toLowerCase();return{pdf:"📕",doc:"📘",docx:"📘",ppt:"📙",pptx:"📙",xls:"📗",xlsx:"📗",csv:"📗",png:"🖼️",jpg:"🖼️",jpeg:"🖼️",gif:"🖼️",mp4:"🎞️",mkv:"🎞️",mov:"🎞️",heic:"🖼️",heif:"🖼️",mp3:"🎵",zip:"🗜️",rar:"🗜️"}[e]||"📄"}
 function viewer(x,ex){
@@ -1680,9 +1697,9 @@ function listPage(P,ico,withHtml){
   if(!arr)return "<div class='empty'>Tidak ditemukan.</div>";
   if(!arr.length)h+="<div class='pn g empty'>Belum ada isi.</div>";
   arr.forEach(function(x,i){
-    var a="<a class='card g' href='#/"+base+"/"+i+"'>";
+    var ex=extUrl(x),a="<a class='card g'"+(ex?extAttr(x,ex):" href='#/"+base+"/"+i+"'")+">";
     var rd=mRead(x);
-    h+="<div class='row'>"+a+"<span class='i'>"+(x.h||x.hid?"📄":ico)+"</span><span class='t'>"+esc(x.n)+(mNew(x)?" <span class='badge nw'>BARU</span>":"")+(rd?"<small class='rd'>✓ sudah dibuka</small>":"")+"</span><span class='a'>›</span></a>";
+    h+="<div class='row'>"+a+"<span class='i'>"+(x.h||x.hid?"📄":linkIco(x.u,ico))+"</span><span class='t'>"+esc(x.n)+(mNew(x)?" <span class='badge nw'>BARU</span>":"")+(rd?"<small class='rd'>✓ sudah dibuka</small>":"")+"</span><span class='a'>›</span></a>";
     if(x.h||x.hid)h+="<div class='ctl'><button data-dl='"+esc(base)+"|"+i+"' title='Unduh rangkuman (.html)' aria-label='Unduh rangkuman'>⬇</button></div>";
     if(S.admin&&P[1]==="drive"&&(P[0]==="materi"||P[0]==="soal"))h+="<div class='ctl'><button data-a='mv' data-i='"+i+"' title='Pindah ke angkatan' aria-label='Pindah ke angkatan'>↪</button></div>";
     if(S.admin)h+=ctl(i,"",x);
@@ -2297,12 +2314,12 @@ function sqHit(text,toks){var t=sqNorm(text);for(var i=0;i<toks.length;i++)if(t.
 function sqBase(scope){
   var d=S.data,out=[],cm=uiList("cm"),cr=uiList("cr");
   if(scope==="materi"){
-    (d.drive||[]).forEach(function(x,i){out.push({t:x.n,path:["Drive"],href:"#/materi/drive/"+i,ico:"🗂️"})});
+    (d.drive||[]).forEach(function(x,i){out.push({t:x.n,path:["Drive"],href:extUrl(x)||"#/materi/drive/"+i,ext:extUrl(x)?x:null,ico:linkIco(x.u,"🗂️")})});
     (d.materi||[]).forEach(function(b,bi){
       out.push({t:b.n,path:["Blok"],href:"#/materi/"+bi,ico:"📘"});
       cm.forEach(function(c){
         out.push({t:c.n,path:[b.n],href:"#/materi/"+bi+"/"+c.id,ico:c.i});
-        (b[c.id]||[]).forEach(function(x,ii){out.push({t:x.n,path:[b.n,c.n],href:"#/materi/"+bi+"/"+c.id+"/"+ii,ico:(x.h||x.hid)?"📄":folderRef(x.u)?"📁":ytList(x.u)?"🎬":"📄"})})})})
+        (b[c.id]||[]).forEach(function(x,ii){out.push({t:x.n,path:[b.n,c.n],href:extUrl(x)||"#/materi/"+bi+"/"+c.id+"/"+ii,ext:extUrl(x)?x:null,ico:(x.h||x.hid)?"📄":folderRef(x.u)?"📁":ytList(x.u)?"🎬":linkIco(x.u,"📄")})})})})
   }else{
     (d.rekaman||[]).forEach(function(t,ti){
       out.push({t:t.n,path:["Tahun"],href:"#/rekaman/"+ti,ico:angIco("rekaman")});
@@ -2358,7 +2375,7 @@ function sqCrawl(scope){
 function sqCard(x){
   var path=x.path&&x.path.length?"<small>"+esc(x.path.join(" › "))+"</small>":"";
   if(x.file)return"<a class='card g'"+pvAttr(x.t,x.u,x.id)+" href=\""+esc(x.u)+"\" target='_blank' rel='noopener noreferrer'><span class='i'>"+fileIco(x.t)+"</span><span class='t'>"+esc(x.t)+path+"</span><span class='a'>"+(pvKind(x.t,/docs\.google\.com\/presentation\/d\//.test(x.u||"")?"slides":"")?"👁":"↗")+"</span></a>";
-  return"<a class='card g' href='"+esc(x.href)+"'"+(x.vid?" data-sqv='"+esc(x.vid)+"' data-sql='"+esc(x.pl)+"'":"")+"><span class='i'>"+x.ico+"</span><span class='t'>"+esc(x.t)+path+(x.snip?"<span class='sq-snip'>di dalam materi: "+esc(x.snip)+"</span>":"")+"</span><span class='a'>›</span></a>"}
+  return"<a class='card g'"+(x.ext?extAttr(x.ext,x.href):" href='"+esc(x.href)+"'")+(x.vid?" data-sqv='"+esc(x.vid)+"' data-sql='"+esc(x.pl)+"'":"")+"><span class='i'>"+x.ico+"</span><span class='t'>"+esc(x.t)+path+(x.snip?"<span class='sq-snip'>di dalam materi: "+esc(x.snip)+"</span>":"")+"</span><span class='a'>›</span></a>"}
 function sqRender(){
   var i=$("sq"),r=$("sqr");if(!i||!r)return;var sc=i.dataset.sc,toks=sqToks();
   if(!toks.length){sqVis(sc,false);return}
